@@ -531,10 +531,10 @@
       <div class="field" style="text-align:left;">
         <label for="workerUrlInput">URL Cloudflare Worker</label>
         <div class="btn-row" style="gap:6px;">
-          <input id="workerUrlInput" type="url" placeholder="https://velagram-admin-auth.xxx.workers.dev" style="flex:1;" />
+          <input id="workerUrlInput" type="url" value="https://velagram.gigerq4.workers.dev" placeholder="https://velagram.gigerq4.workers.dev" style="flex:1;" />
           <button class="btn btn-primary btn-sm" id="connectWorkerBtn" type="button">OK</button>
         </div>
-        <div class="hint" id="workerHint">Укажите URL вашего Worker и войдите через кнопку Telegram ниже.</div>
+        <div class="hint" id="workerHint">Нажмите OK или дождитесь подключения, затем войдите через Telegram.</div>
       </div>
 
       <div id="tgWidgetBox" class="tg-widget-box"></div>
@@ -1513,7 +1513,7 @@
         if (urlLabel) $("resLabelInput").value = urlLabel;
       }
 
-      const initWorker = (params.get("api") || localStorage.getItem(STORAGE_WORKER) || "").trim();
+      const initWorker = (params.get("api") || localStorage.getItem(STORAGE_WORKER) || "https://velagram.gigerq4.workers.dev").trim();
       state.sessionToken = localStorage.getItem(STORAGE_SESSION) || "";
       state.directMode = localStorage.getItem(STORAGE_DIRECT) === "1";
 
