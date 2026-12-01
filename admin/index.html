@@ -1404,13 +1404,14 @@
         $("authGate").style.display = "flex";
       }
 
-      function renderTelegramWidget(botUsername) {
+      function renderTelegramWidget(botUsername, botId) {
         const box = $("tgWidgetBox");
         box.innerHTML = "";
         if (!botUsername) {
           box.innerHTML = `<span class="hint">Сначала укажите Worker с настроенным <code>BOT_USERNAME</code></span>`;
           return;
         }
+        let loaded = false;
         const s = document.createElement("script");
         s.async = true;
         s.src = "https://telegram.org/js/telegram-widget.js?22";
@@ -1419,7 +1420,34 @@
         s.setAttribute("data-radius", "12");
         s.setAttribute("data-onauth", "onTelegramAuth(user)");
         s.setAttribute("data-request-access", "write");
+        s.onload = () => {
+          loaded = true;
+          setTimeout(() => {
+            if (!box.querySelector("iframe")) {
+              showFallbackLogin(box, botId, "Браузер заблокировал виджет telegram.org.");
+            }
+          }, 1500);
+        };
+        s.onerror = () => showFallbackLogin(box, botId, "Не удалось загрузить telegram.org (нужен VPN или отключите блокировщик).");
         box.appendChild(s);
+        setTimeout(() => {
+          if (!loaded && !box.querySelector("iframe")) {
+            showFallbackLogin(box, botId, "Долгий ответ от telegram.org (возможно, сайт заблокирован без VPN).");
+          }
+        }, 3500);
+      }
+
+      function showFallbackLogin(box, botId, reason) {
+        $("authError").textContent = reason;
+        if (botId && !box.querySelector(".tg-fallback-btn")) {
+          const origin = encodeURIComponent(location.origin);
+          const returnTo = encodeURIComponent(location.href.split("#")[0]);
+          const btn = document.createElement("a");
+          btn.className = "btn btn-primary tg-fallback-btn";
+          btn.href = `https://oauth.telegram.org/auth?bot_id=${encodeURIComponent(botId)}&origin=${origin}&request_access=write&return_to=${returnTo}`;
+          btn.textContent = "Войти через Telegram ↗";
+          box.appendChild(btn);
+        }
       }
 
       window.onTelegramAuth = async function(tgUser) {
@@ -1461,7 +1489,19 @@
           if (info.gistId) $("gistIdInput").value = info.gistId;
           if (info.gistFilename) $("gistFileInput").value = info.gistFilename;
           $("workerHint").textContent = `Подключено к боту @${info.botUsername || "?"}. Войдите через Telegram:`;
-          renderTelegramWidget(info.botUsername);
+          renderTelegramWidget(info.botUsername, info.botId);
+
+          if (location.hash && location.hash.includes("tgAuthResult=")) {
+            try {
+              const rawB64 = location.hash.split("tgAuthResult=")[1].split("&")[0];
+              const tgJson = JSON.parse(atob(rawB64.replace(/-/g, "+").replace(/_/g, "/")));
+              history.replaceState(null, "", location.pathname + location.search);
+              await window.onTelegramAuth(tgJson);
+              return;
+            } catch (e) {
+              $("authError").textContent = "Ошибка разбора ответа Telegram: " + e.message;
+            }
+          }
 
           if (state.sessionToken) {
             const meRes = await fetch(`${clean}/api/me`, {
