@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VelaGram Admin — Стрелки и канал разработки</title>
+  <style>
+    :root {
+      --bg: #0c1322;
+      --bg-glow: radial-gradient(circle at 12% 8%, rgba(29, 155, 240, 0.14), transparent 42%),
+                 radial-gradient(circle at 88% 12%, rgba(0, 137, 123, 0.12), transparent 38%);
+      --surface: #131d31;
+      --card: #18243b;
+      --card-elev: #1e2d48;
+      --input: #10192d;
+      --border: rgba(148, 178, 226, 0.14);
+      --border-strong: rgba(29, 155, 240, 0.45);
+      --text: #eef4ff;
+      --text-muted: #93a6c8;
+      --text-dim: #6f84a8;
+      --vela-blue: #1d9bf0;
+      --vela-lvl2: #7c6dff;
+      --vela-lvl3: #64b5f6;
+      --vela-teal: #00897b;
+      --extera-red: #e83030;
+      --danger: #ff5b5b;
+      --success: #2dd488;
+      --warn: #ffb020;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f1f5fb;
+      --bg-glow: radial-gradient(circle at 15% 10%, rgba(29, 155, 240, 0.10), transparent 40%),
+                 radial-gradient(circle at 85% 12%, rgba(0, 137, 123, 0.08), transparent 38%);
+      --surface: #ffffff;
+      --card: #ffffff;
+      --card-elev: #f5f8fd;
+      --input: #edf2fa;
+      --border: rgba(16, 25, 45, 0.10);
+      --border-strong: rgba(29, 155, 240, 0.55);
+      --text: #10192d;
+      --text-muted: #526484;
+      --text-dim: #7b8ca8;
+      --danger: #e53935;
+      --success: #0d9f61;
+      --warn: #d98200;
+      --shadow: 0 8px 24px rgba(16, 25, 45, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background-color: var(--bg);
+      background-image: var(--bg-glow);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .app {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: #10192d;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--card-elev);
+      color: var(--text-muted);
+    }
+    .pill.dirty { color: var(--warn); border-color: rgba(255, 176, 32, 0.35); background: rgba(255, 176, 32, 0.10); }
+    .pill.ok { color: var(--success); border-color: rgba(45, 212, 136, 0.35); background: rgba(45, 212, 136, 0.10); }
+    .pill.err { color: var(--danger); border-color: rgba(255, 91, 91, 0.35); background: rgba(255, 91, 91, 0.10); }
+
+    /* Grid & Cards */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .col-12 { grid-column: span 12; }
+    .col-6 { grid-column: span 6; }
+    @media (max-width: 900px) {
+      .col-6 { grid-column: span 12; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .card-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Form Controls */
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 560px) {
+      .row-2 { grid-template-columns: 1fr; }
+    }
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    input[type="text"],
+    input[type="password"],
+    input[type="url"],
+    input[type="search"],
+    textarea {
+      width: 100%;
+      background: var(--input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input:focus, textarea:focus {
+      border-color: var(--border-strong);
+      box-shadow: 0 0 0 3px rgba(29, 155, 240, 0.15);
+    }
+    .input-wrap .icon-btn {
+      position: absolute;
+      right: 6px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .input-wrap .icon-btn:hover { background: var(--card-elev); color: var(--text); }
+    .hint {
+      font-size: 11.5px;
+      color: var(--text-dim);
+      margin-top: 4px;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, filter 0.15s ease, background 0.15s ease;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--vela-blue); color: #fff; }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-teal { background: var(--vela-teal); color: #fff; }
+    .btn-teal:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-ghost {
+      background: var(--card-elev);
+      border-color: var(--border);
+      color: var(--text);
+    }
+    .btn-ghost:hover:not(:disabled) { border-color: var(--border-strong); }
+    .btn-danger {
+      background: rgba(255, 91, 91, 0.14);
+      border-color: rgba(255, 91, 91, 0.25);
+      color: var(--danger);
+    }
+    .btn-danger:hover:not(:disabled) { background: rgba(255, 91, 91, 0.22); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+
+    /* Level Selector */
+    .levels {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .lvl-chip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 8px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--input);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .lvl-chip.active[data-lvl="1"] {
+      background: rgba(29, 155, 240, 0.16);
+      border-color: var(--vela-blue);
+      color: var(--vela-blue);
+    }
+    .lvl-chip.active[data-lvl="2"] {
+      background: rgba(124, 109, 255, 0.16);
+      border-color: var(--vela-lvl2);
+      color: var(--vela-lvl2);
+    }
+    .lvl-chip.active[data-lvl="3"] {
+      background: rgba(100, 181, 246, 0.16);
+      border-color: var(--vela-lvl3);
+      color: var(--vela-lvl3);
+    }
+
+    /* Channel preview card (Settings style) */
+    .channel-preview {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--card-elev);
+      border: 1px solid var(--border);
+      margin-top: 8px;
+    }
+    .channel-preview-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .channel-preview-ico {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(29, 155, 240, 0.15);
+      color: var(--vela-blue);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .channel-preview-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .channel-preview-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .channel-preview-link {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--vela-blue);
+      white-space: nowrap;
+    }
+
+    /* Record list */
+    .list-toolbar {
+      display: flex;
+      gap: 8px;
+      margin: 12px 0 8px;
+    }
+    .db-list {
+      background: var(--input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      max-height: 330px;
+      overflow-y: auto;
+      padding: 6px;
+    }
+    .db-empty {
+      padding: 18px 12px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+    .db-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    .db-row:hover { background: var(--card-elev); }
+    .db-row-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .db-row-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .db-row-id {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    .tag-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(29, 155, 240, 0.16);
+      color: var(--vela-blue);
+    }
+    .tag-pill.lvl2 { background: rgba(124, 109, 255, 0.16); color: var(--vela-lvl2); }
+    .tag-pill.lvl3 { background: rgba(100, 181, 246, 0.16); color: var(--vela-lvl3); }
+    .tag-pill.res { background: rgba(0, 137, 123, 0.18); color: #3fd8c6; }
+    html[data-theme="light"] .tag-pill.res { color: var(--vela-teal); }
+
+    .checkbox-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+    .checkbox-inline input { width: auto; accent-color: var(--vela-blue); }
+
+    pre.json-box {
+      margin: 10px 0 0;
+      background: var(--input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      overflow-x: auto;
+      max-height: 280px;
+    }
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 11px 15px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      font-size: 13.5px;
+      font-weight: 600;
+      z-index: 999;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: all 0.18s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <path fill="#1D9BF0" d="M9.4,14.57 C10.73,15.91 11.99,18.17 12.94,20.18 C13.58,21.54 15.68,21.49 16.15,20.06 L21.05,5.37 C21.55,3.86 20.13,2.44 18.62,2.94 L3.94,7.84 C2.52,8.31 2.47,10.42 3.83,11.06 C5.83,12 8.06,13.24 9.4,14.57 Z"/>
+            <path stroke="#8AE2FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M6.9,9.9 Q9.7,12.0 11.4,14.7 Q14.5,10.4 18.6,5.4"/>
+            <path fill="#E2FAFF" d="M6.5,2.2 L7.0,3.6 L8.4,4.1 L7.0,4.6 L6.5,6.0 L6.0,4.6 L4.6,4.1 L6.0,3.6 Z"/>
+            <path fill="#B5F0FF" d="M20.3,15.6 L20.7,16.6 L21.7,17.0 L20.7,17.4 L20.3,18.4 L19.9,17.4 L18.9,17.0 L19.9,16.6 Z"/>
+          </svg>
+        </div>
+        <div>
+          <h1>VelaGram Admin</h1>
+          <p>Управление каналом разработки, стрелками пользователей и галочками ресурсов/ботов</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="syncPill" class="pill">Не загружено</span>
+        <button class="btn btn-ghost btn-sm" id="themeBtn" type="button" title="Сменить тему">🌓 Тема</button>
+        <button class="btn btn-ghost" id="loadGistBtn" type="button">🔄 Загрузить из Gist</button>
+        <button class="btn btn-primary" id="publishGistBtn" type="button">🚀 Опубликовать в Gist</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Gist connection -->
+      <section class="card col-6">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">🔐 Подключение к GitHub Gist</h2>
+            <div class="card-sub">Токен хранится только в вашем браузере и не попадает в APK</div>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="gistIdInput">GitHub Gist ID</label>
+            <input id="gistIdInput" type="text" value="b591859a3b585ae1f051e1bcb64ccfcf" placeholder="b591859a3b585ae1f051e1bcb64ccfcf" />
+          </div>
+          <div class="field">
+            <label for="gistFileInput">Имя файла в Gist</label>
+            <input id="gistFileInput" type="text" value="velagram_channel.json" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="tokenInput">GitHub Token (PAT с правом <code>gist</code>)</label>
+          <div class="input-wrap">
+            <input id="tokenInput" type="password" placeholder="ghp_... или github_pat_..." autocomplete="off" />
+            <button class="icon-btn" id="toggleTokenBtn" type="button" title="Показать/скрыть">👁</button>
+          </div>
+          <div class="hint">Для чтения Gist токен не обязателен; для публикации в Gist нужен PAT с галочкой <code>gist</code>.</div>
+        </div>
+
+        <div class="btn-row" style="justify-content: space-between; margin-top: 6px;">
+          <label class="checkbox-inline">
+            <input id="rememberTokenChk" type="checkbox" checked />
+            Запомнить токен в этом браузере
+          </label>
+          <div class="btn-row">
+            <button class="btn btn-ghost btn-sm" id="clearTokenBtn" type="button">Очистить токен</button>
+            <a class="btn btn-ghost btn-sm" id="openGistLink" href="https://gist.github.com/zero4kka/b591859a3b585ae1f051e1bcb64ccfcf" target="_blank" rel="noopener">Открыть Gist ↗</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dev channel -->
+      <section class="card col-6">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">📣 Канал разработки VelaGram</h2>
+            <div class="card-sub">Отображается в «Настройки VelaGram» у всех пользователей</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="channelUrlInput">Ссылка на канал или @username</label>
+          <input id="channelUrlInput" type="text" value="https://t.me/velagram_dev" placeholder="https://t.me/... или @username" />
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="channelTitleInput">Название</label>
+            <input id="channelTitleInput" type="text" value="VelaGram Dev" maxlength="64" />
+          </div>
+          <div class="field">
+            <label for="channelSubInput">Подзаголовок</label>
+            <input id="channelSubInput" type="text" value="Канал разработки" maxlength="96" />
+          </div>
+        </div>
+
+        <div class="channel-preview">
+          <div class="channel-preview-left">
+            <div class="channel-preview-ico">📣</div>
+            <div style="min-width: 0;">
+              <div class="channel-preview-title" id="previewTitle">VelaGram Dev</div>
+              <div class="channel-preview-sub" id="previewSub">Канал разработки</div>
+            </div>
+          </div>
+          <span class="channel-preview-link" id="previewLink">@velagram_dev</span>
+        </div>
+      </section>
+
+      <!-- User arrows -->
+      <section class="card col-6">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">
+              <span id="userHeaderIcon"></span>
+              Стрелки пользователей
+            </h2>
+            <div class="card-sub">Отображаются слева от ника; уровень 1–3 задаёт цвет и эффекты</div>
+          </div>
+          <span class="pill" id="arrowsCountPill">0</span>
+        </div>
+
+        <div class="levels" id="levelSelector">
+          <button type="button" class="lvl-chip active" data-lvl="1">LvL 1 · Разработчик</button>
+          <button type="button" class="lvl-chip" data-lvl="2">LvL 2 · Заслуги</button>
+          <button type="button" class="lvl-chip" data-lvl="3">LvL 3 · Саппорт</button>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="userIdInput">Telegram User ID</label>
+            <input id="userIdInput" type="text" inputmode="numeric" placeholder="Например: 818785792" />
+          </div>
+          <div class="field">
+            <label for="userTagInput">Тег стрелки (до 24 симв.)</label>
+            <input id="userTagInput" type="text" maxlength="24" value="DEV" placeholder="DEV / MERIT / SUP" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="userLabelInput">Заметка / @ник (необязательно, для себя в панели)</label>
+          <input id="userLabelInput" type="text" maxlength="48" placeholder="Например: @zera_12 или Разработчик" />
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" id="saveArrowBtn" type="button" style="flex:1;">Выдать / обновить стрелку</button>
+          <button class="btn btn-danger" id="revokeArrowBtn" type="button">Снять</button>
+          <button class="btn btn-ghost" id="resetArrowFormBtn" type="button">Очистить</button>
+        </div>
+
+        <div class="list-toolbar">
+          <input id="arrowSearchInput" type="search" placeholder="Поиск по ID, тегу или заметке..." />
+        </div>
+        <div class="db-list" id="arrowsList"></div>
+      </section>
+
+      <!-- Resource arrows (channels, chats, bots) -->
+      <section class="card col-6">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">
+              <span id="resHeaderIcon"></span>
+              Галочки ресурсов (каналы, чаты, боты)
+            </h2>
+            <div class="card-sub">ID канала с <code>-100</code> автоматически приводится к нужному виду; для ботов вводите ID бота</div>
+          </div>
+          <span class="pill" id="resourcesCountPill">0</span>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="resIdInput">ID канала / группы / бота</label>
+            <input id="resIdInput" type="text" inputmode="numeric" placeholder="Например: -1001234567890 или ID бота" />
+          </div>
+          <div class="field">
+            <label for="resTagInput">Тег ресурса (до 24 симв.)</label>
+            <input id="resTagInput" type="text" maxlength="24" value="VELA-CH" placeholder="VELA-CH / BOT" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="resLabelInput">Название ресурса (необязательно, для себя в панели)</label>
+          <input id="resLabelInput" type="text" maxlength="48" placeholder="Например: @velagram_bot или VelaGram News" />
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-teal" id="saveResBtn" type="button" style="flex:1;">Выдать / обновить галочку</button>
+          <button class="btn btn-danger" id="revokeResBtn" type="button">Снять</button>
+          <button class="btn btn-ghost" id="resetResFormBtn" type="button">Очистить</button>
+        </div>
+
+        <div class="list-toolbar">
+          <input id="resSearchInput" type="search" placeholder="Поиск по ID, тегу или названию..." />
+        </div>
+        <div class="db-list" id="resourcesList"></div>
+      </section>
+
+      <!-- JSON & Import/Export -->
+      <section class="card col-12">
+        <div class="card-head" style="margin-bottom: 8px;">
+          <div>
+            <h2 class="card-title">📦 Предпросмотр и резервная копия JSON</h2>
+            <div class="card-sub">Формат полностью совместим с <code>DevChannelManager</code> и <code>VelaArrowManager</code></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-ghost btn-sm" id="copyJsonBtn" type="button">📋 Копировать JSON</button>
+            <button class="btn btn-ghost btn-sm" id="downloadJsonBtn" type="button">⬇ Скачать .json</button>
+            <label class="btn btn-ghost btn-sm" style="margin:0;">
+              ⬆ Импорт JSON
+              <input id="importJsonInput" type="file" accept=".json,application/json" style="display:none;" />
+            </label>
+            <button class="btn btn-ghost btn-sm" id="toggleJsonBtn" type="button">Показать JSON</button>
+          </div>
+        </div>
+        <pre class="json-box" id="jsonPreview" style="display:none;"></pre>
+      </section>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      const STORAGE_TOKEN = "velagram_admin_pat";
+      const STORAGE_GIST = "velagram_admin_gist_id";
+      const STORAGE_FILE = "velagram_admin_gist_file";
+      const STORAGE_THEME = "velagram_admin_theme";
+
+      const state = {
+        channel_url: "https://t.me/velagram_dev",
+        title: "VelaGram Dev",
+        subtitle: "Канал разработки",
+        arrows: [],    // { owner_id, tag, level }
+        resources: [], // { chat_id, tag }
+        labels: {},    // { idString: humanLabel }
+        selectedLevel: 1,
+        dirty: false,
+        jsonVisible: false
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      const SVGS = {
+        1: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path fill="#1D9BF0" d="M9.4,14.57 C10.73,15.91 11.99,18.17 12.94,20.18 C13.58,21.54 15.68,21.49 16.15,20.06 L21.05,5.37 C21.55,3.86 20.13,2.44 18.62,2.94 L3.94,7.84 C2.52,8.31 2.47,10.42 3.83,11.06 C5.83,12 8.06,13.24 9.4,14.57 Z"/><path stroke="#8AE2FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M6.9,9.9 Q9.7,12.0 11.4,14.7 Q14.5,10.4 18.6,5.4"/><path fill="#E2FAFF" d="M6.5,2.2 L7.0,3.6 L8.4,4.1 L7.0,4.6 L6.5,6.0 L6.0,4.6 L4.6,4.1 L6.0,3.6 Z"/><path fill="#B5F0FF" d="M20.3,15.6 L20.7,16.6 L21.7,17.0 L20.7,17.4 L20.3,18.4 L19.9,17.4 L18.9,17.0 L19.9,16.6 Z"/></svg>`,
+        2: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path stroke="rgba(255,255,255,0.8)" stroke-width="1.2" stroke-linejoin="round" fill="#7C6DFF" d="M9.4,14.57 C10.73,15.91 11.99,18.17 12.94,20.18 C13.58,21.54 15.68,21.49 16.15,20.06 L21.05,5.37 C21.55,3.86 20.13,2.44 18.62,2.94 L3.94,7.84 C2.52,8.31 2.47,10.42 3.83,11.06 C5.83,12 8.06,13.24 9.4,14.57 Z"/><path stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M6.9,9.9 Q9.7,12.0 11.4,14.7 Q14.5,10.4 18.6,5.4"/></svg>`,
+        3: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path fill="#64B5F6" d="M9.4,14.57 C10.73,15.91 11.99,18.17 12.94,20.18 C13.58,21.54 15.68,21.49 16.15,20.06 L21.05,5.37 C21.55,3.86 20.13,2.44 18.62,2.94 L3.94,7.84 C2.52,8.31 2.47,10.42 3.83,11.06 C5.83,12 8.06,13.24 9.4,14.57 Z"/></svg>`,
+        res: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path fill="#00897B" d="M9.4,14.57 C10.73,15.91 11.99,18.17 12.94,20.18 C13.58,21.54 15.68,21.49 16.15,20.06 L21.05,5.37 C21.55,3.86 20.13,2.44 18.62,2.94 L3.94,7.84 C2.52,8.31 2.47,10.42 3.83,11.06 C5.83,12 8.06,13.24 9.4,14.57 Z"/><path stroke="#8FE8D8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M6.9,9.9 Q9.7,12.0 11.4,14.7 Q14.5,10.4 18.6,5.4"/><path fill="#D5F6EC" d="M6.5,2.2 L7.0,3.6 L8.4,4.1 L7.0,4.6 L6.5,6.0 L6.0,4.6 L4.6,4.1 L6.0,3.6 Z"/><path fill="#A8EEDD" d="M20.3,15.6 L20.7,16.6 L21.7,17.0 L20.7,17.4 L20.3,18.4 L19.9,17.4 L18.9,17.0 L19.9,16.6 Z"/></svg>`
+      };
+
+      $("userHeaderIcon").innerHTML = SVGS[1];
+      $("resHeaderIcon").innerHTML = SVGS.res;
+
+      function toast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("show"), 2600);
+      }
+
+      function setStatus(text, kind = "") {
+        const el = $("syncPill");
+        el.textContent = text;
+        el.className = "pill" + (kind ? " " + kind : "");
+      }
+
+      function markDirty() {
+        state.dirty = true;
+        setStatus("Есть несохранённые правки", "dirty");
+        renderJsonPreview();
+      }
+
+      function normalizeChannelUrl(raw) {
+        const v = String(raw || "").trim();
+        if (!v) return "https://t.me/velagram_dev";
+        if (v.startsWith("@")) {
+          const handle = v.slice(1).trim();
+          return /^[A-Za-z0-9_]{3,64}$/.test(handle) ? "https://t.me/" + handle : v;
+        }
+        if (/^http:\/\//i.test(v)) return "https://" + v.slice(7);
+        if (!/^https?:\/\//i.test(v) && /^[A-Za-z0-9_]{3,64}$/.test(v)) return "https://t.me/" + v;
+        return v;
+      }
+
+      function normalizePositiveUserId(raw) {
+        const s = String(raw || "").trim();
+        if (!/^\d+$/.test(s)) return 0;
+        const n = Number(s);
+        return Number.isSafeInteger(n) && n > 0 ? n : 0;
+      }
+
+      // Matches VelaArrowManager.normalizeChatId(rawChatId)
+      function normalizeResourceId(raw) {
+        const s = String(raw || "").trim();
+        if (!/^-?\d+$/.test(s)) return 0;
+        let v = s.startsWith("-") ? s.slice(1) : s;
+        if (s.startsWith("-100") && v.length > 3) {
+          v = v.slice(3);
+        }
+        const n = Number(v);
+        return Number.isSafeInteger(n) && n > 0 ? n : 0;
+      }
+
+      function escHtml(str) {
+        return String(str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[m]));
+      }
+
+      function updateChannelPreview() {
+        const url = normalizeChannelUrl($("channelUrlInput").value);
+        const title = $("channelTitleInput").value.trim() || "VelaGram Dev";
+        const sub = $("channelSubInput").value.trim() || "Канал разработки";
+        state.channel_url = url;
+        state.title = title;
+        state.subtitle = sub;
+        $("previewTitle").textContent = title;
+        $("previewSub").textContent = sub;
+        const handleMatch = url.match(/t\.me\/([A-Za-z0-9_]+)/i);
+        $("previewLink").textContent = handleMatch ? "@" + handleMatch[1] : url;
+      }
+
+      function buildPayloadObject() {
+        const blueMap = {};
+        const activeArr = [];
+        for (const item of state.arrows) {
+          if (item.owner_id > 0 && item.tag) {
+            blueMap[String(item.owner_id)] = item.tag;
+            activeArr.push({
+              owner_id: item.owner_id,
+              tag: item.tag,
+              level: item.level,
+              active: true
+            });
+          }
+        }
+        const resourceArr = state.resources
+          .filter((r) => r.chat_id > 0 && r.tag)
+          .map((r) => ({ chat_id: r.chat_id, tag: r.tag, active: true }));
+
+        const payload = {
+          channel_url: normalizeChannelUrl(state.channel_url),
+          title: (state.title || "VelaGram Dev").slice(0, 64),
+          subtitle: (state.subtitle || "").slice(0, 96),
+          updated_at: Math.floor(Date.now() / 1000)
+        };
+        if (Object.keys(blueMap).length > 0) payload.blue_arrows = blueMap;
+        if (activeArr.length > 0) payload.active_arrows = activeArr;
+        if (resourceArr.length > 0) payload.resource_arrows = resourceArr;
+        if (Object.keys(state.labels).length > 0) payload.labels = state.labels;
+        return payload;
+      }
+
+      function renderJsonPreview() {
+        if (!state.jsonVisible) return;
+        $("jsonPreview").textContent = JSON.stringify(buildPayloadObject(), null, 2);
+      }
+
+      function applyRemoteJson(obj) {
+        if (!obj || typeof obj !== "object") throw new Error("Некорректный JSON");
+        $("channelUrlInput").value = obj.channel_url || "https://t.me/velagram_dev";
+        $("channelTitleInput").value = obj.title || "VelaGram Dev";
+        $("channelSubInput").value = obj.subtitle || "";
+        updateChannelPreview();
+
+        const labels = (obj.labels && typeof obj.labels === "object") ? { ...obj.labels } : {};
+        state.labels = labels;
+
+        // Parse arrows using same precedence as VelaArrowManager
+        const arrowsMap = new Map();
+        if (Array.isArray(obj.active_arrows)) {
+          for (const it of obj.active_arrows) {
+            if (!it || it.active === false) continue;
+            const uid = Number(it.owner_id || it.user_id || 0);
+            const tag = String(it.tag || it.arrow_tag || it.code || "").trim().slice(0, 24);
+            const lvl = [1, 2, 3].includes(Number(it.level)) ? Number(it.level) : 3;
+            if (uid > 0 && tag) arrowsMap.set(uid, { owner_id: uid, tag, level: lvl });
+          }
+        }
+        if (arrowsMap.size === 0 && obj.blue_arrows && typeof obj.blue_arrows === "object") {
+          const lvls = obj.arrow_levels || {};
+          for (const [k, v] of Object.entries(obj.blue_arrows)) {
+            const uid = Number(k);
+            const tag = String(v || "").trim().slice(0, 24);
+            const lvl = [1, 2, 3].includes(Number(lvls[k])) ? Number(lvls[k]) : (tag.toUpperCase() === "DEV" ? 1 : 3);
+            if (uid > 0 && tag) arrowsMap.set(uid, { owner_id: uid, tag, level: lvl });
+          }
+        }
+        state.arrows = Array.from(arrowsMap.values());
+
+        const resMap = new Map();
+        if (Array.isArray(obj.resource_arrows)) {
+          for (const it of obj.resource_arrows) {
+            if (!it || it.active === false) continue;
+            const cid = normalizeResourceId(it.chat_id ?? it.id);
+            const tag = String(it.tag || it.arrow_tag || it.code || "").trim().slice(0, 24);
+            if (cid > 0 && tag) resMap.set(cid, { chat_id: cid, tag });
+          }
+        }
+        state.resources = Array.from(resMap.values());
+        renderLists();
+        renderJsonPreview();
+      }
+
+      function renderLists() {
+        const qArrow = $("arrowSearchInput").value.trim().toLowerCase();
+        const filteredArrows = state.arrows.filter((a) => {
+          const lbl = (state.labels[String(a.owner_id)] || "").toLowerCase();
+          return !qArrow || String(a.owner_id).includes(qArrow) || a.tag.toLowerCase().includes(qArrow) || lbl.includes(qArrow);
+        });
+        $("arrowsCountPill").textContent = String(state.arrows.length);
+        const arrowsEl = $("arrowsList");
+        if (filteredArrows.length === 0) {
+          arrowsEl.innerHTML = `<div class="db-empty">${state.arrows.length === 0 ? "Выданных стрелок пока нет" : "Ничего не найдено"}</div>`;
+        } else {
+          arrowsEl.innerHTML = filteredArrows.map((a) => {
+            const lbl = state.labels[String(a.owner_id)] || `Пользователь`;
+            const pillCls = a.level === 2 ? "lvl2" : (a.level === 3 ? "lvl3" : "");
+            return `
+              <div class="db-row" data-edit-arrow="${a.owner_id}">
+                <div class="db-row-main">
+                  ${SVGS[a.level] || SVGS[3]}
+                  <div>
+                    <div class="db-row-title">
+                      <span>${escHtml(lbl)}</span>
+                      <span class="tag-pill ${pillCls}">LvL ${a.level} · ${escHtml(a.tag)}</span>
+                    </div>
+                    <div class="db-row-id">ID: ${a.owner_id}</div>
+                  </div>
+                </div>
+                <button class="btn btn-danger btn-sm" type="button" data-del-arrow="${a.owner_id}">Снять</button>
+              </div>
+            `;
+          }).join("");
+        }
+
+        const qRes = $("resSearchInput").value.trim().toLowerCase();
+        const filteredRes = state.resources.filter((r) => {
+          const lbl = (state.labels[String(r.chat_id)] || "").toLowerCase();
+          return !qRes || String(r.chat_id).includes(qRes) || r.tag.toLowerCase().includes(qRes) || lbl.includes(qRes);
+        });
+        $("resourcesCountPill").textContent = String(state.resources.length);
+        const resEl = $("resourcesList");
+        if (filteredRes.length === 0) {
+          resEl.innerHTML = `<div class="db-empty">${state.resources.length === 0 ? "Ресурсов с галочкой пока нет" : "Ничего не найдено"}</div>`;
+        } else {
+          resEl.innerHTML = filteredRes.map((r) => {
+            const lbl = state.labels[String(r.chat_id)] || `Канал / чат / бот`;
+            return `
+              <div class="db-row" data-edit-res="${r.chat_id}">
+                <div class="db-row-main">
+                  ${SVGS.res}
+                  <div>
+                    <div class="db-row-title">
+                      <span>${escHtml(lbl)}</span>
+                      <span class="tag-pill res">${escHtml(r.tag)}</span>
+                    </div>
+                    <div class="db-row-id">ID: ${r.chat_id}</div>
+                  </div>
+                </div>
+                <button class="btn btn-danger btn-sm" type="button" data-del-res="${r.chat_id}">Снять</button>
+              </div>
+            `;
+          }).join("");
+        }
+      }
+
+      function selectLevel(lvl) {
+        state.selectedLevel = lvl;
+        document.querySelectorAll(".lvl-chip").forEach((b) => {
+          b.classList.toggle("active", Number(b.dataset.lvl) === lvl);
+        });
+        const tagInput = $("userTagInput");
+        if (["DEV", "MERIT", "SUP", ""].includes(tagInput.value.trim().toUpperCase())) {
+          tagInput.value = lvl === 1 ? "DEV" : (lvl === 2 ? "MERIT" : "SUP");
+        }
+      }
+
+      async function loadFromGist() {
+        const gistId = $("gistIdInput").value.trim();
+        const fileName = $("gistFileInput").value.trim() || "velagram_channel.json";
+        const token = $("tokenInput").value.trim();
+        if (!/^[a-fA-F0-9]{8,64}$/.test(gistId)) {
+          toast("Некорректный Gist ID");
+          return;
+        }
+        localStorage.setItem(STORAGE_GIST, gistId);
+        localStorage.setItem(STORAGE_FILE, fileName);
+        $("openGistLink").href = `https://gist.github.com/${gistId}`;
+        setStatus("Загрузка из Gist...");
+        $("loadGistBtn").disabled = true;
+        try {
+          const headers = { "Accept": "application/vnd.github+json" };
+          if (token) headers["Authorization"] = `Bearer ${token}`;
+          const res = await fetch(`https://api.github.com/gists/${gistId}`, { headers, cache: "no-store" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const file = (data.files && data.files[fileName]) || (data.files && Object.values(data.files)[0]);
+          if (!file || !file.content) throw new Error(`Файл ${fileName} пуст или не найден`);
+          const parsed = JSON.parse(file.content);
+          applyRemoteJson(parsed);
+          state.dirty = false;
+          setStatus("Синхронизировано с Gist", "ok");
+          toast("Конфиг загружен из Gist");
+        } catch (err) {
+          setStatus("Ошибка загрузки", "err");
+          toast("Ошибка: " + err.message);
+        } finally {
+          $("loadGistBtn").disabled = false;
+        }
+      }
+
+      async function publishToGist() {
+        const gistId = $("gistIdInput").value.trim();
+        const fileName = $("gistFileInput").value.trim() || "velagram_channel.json";
+        const token = $("tokenInput").value.trim();
+        if (!/^[a-fA-F0-9]{8,64}$/.test(gistId)) {
+          toast("Некорректный Gist ID");
+          return;
+        }
+        if (!token) {
+          toast("Вставьте GitHub Token (PAT с правом gist)");
+          $("tokenInput").focus();
+          return;
+        }
+        if ($("rememberTokenChk").checked) {
+          localStorage.setItem(STORAGE_TOKEN, token);
+        } else {
+          localStorage.removeItem(STORAGE_TOKEN);
+        }
+        localStorage.setItem(STORAGE_GIST, gistId);
+        localStorage.setItem(STORAGE_FILE, fileName);
+
+        const body = {
+          files: {
+            [fileName]: {
+              content: JSON.stringify(buildPayloadObject(), null, 2)
+            }
+          }
+        };
+
+        setStatus("Публикация в Gist...");
+        $("publishGistBtn").disabled = true;
+        try {
+          const res = await fetch(`https://api.github.com/gists/${gistId}`, {
+            method: "PATCH",
+            headers: {
+              "Accept": "application/vnd.github+json",
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify(body)
+          });
+          if (!res.ok) {
+            const errText = await res.text().catch(() => "");
+            throw new Error(`HTTP ${res.status} ${errText.slice(0, 80)}`);
+          }
+          state.dirty = false;
+          setStatus("Опубликовано в Gist", "ok");
+          renderJsonPreview();
+          toast("Успешно опубликовано! Клиент подтянет изменения при синхронизации.");
+        } catch (err) {
+          setStatus("Ошибка публикации", "err");
+          toast("Ошибка публикации: " + err.message);
+        } finally {
+          $("publishGistBtn").disabled = false;
+        }
+      }
+
+      // Wire events
+      document.querySelectorAll(".lvl-chip").forEach((btn) => {
+        btn.addEventListener("click", () => selectLevel(Number(btn.dataset.lvl)));
+      });
+
+      ["channelUrlInput", "channelTitleInput", "channelSubInput"].forEach((id) => {
+        $(id).addEventListener("input", () => {
+          updateChannelPreview();
+          markDirty();
+        });
+      });
+
+      $("saveArrowBtn").addEventListener("click", () => {
+        const uid = normalizePositiveUserId($("userIdInput").value);
+        const tag = $("userTagInput").value.trim().slice(0, 24);
+        const label = $("userLabelInput").value.trim().slice(0, 48);
+        if (!uid || !tag) {
+          toast("Укажите корректный числовой ID пользователя и тег");
+          return;
+        }
+        const idx = state.arrows.findIndex((x) => x.owner_id === uid);
+        const entry = { owner_id: uid, tag, level: state.selectedLevel };
+        if (idx >= 0) state.arrows[idx] = entry; else state.arrows.push(entry);
+        if (label) state.labels[String(uid)] = label;
+        renderLists();
+        markDirty();
+        toast(`Стрелка LvL ${state.selectedLevel} (${tag}) добавлена для ID ${uid}`);
+      });
+
+      $("revokeArrowBtn").addEventListener("click", () => {
+        const uid = normalizePositiveUserId($("userIdInput").value);
+        if (!uid) {
+          toast("Укажите ID пользователя для снятия стрелки");
+          return;
+        }
+        state.arrows = state.arrows.filter((x) => x.owner_id !== uid);
+        renderLists();
+        markDirty();
+        toast(`Стрелка снята для ID ${uid}`);
+      });
+
+      $("resetArrowFormBtn").addEventListener("click", () => {
+        $("userIdInput").value = "";
+        $("userLabelInput").value = "";
+        selectLevel(1);
+        $("userTagInput").value = "DEV";
+      });
+
+      $("arrowsList").addEventListener("click", (e) => {
+        const delBtn = e.target.closest("[data-del-arrow]");
+        if (delBtn) {
+          e.stopPropagation();
+          const uid = Number(delBtn.dataset.delArrow);
+          state.arrows = state.arrows.filter((x) => x.owner_id !== uid);
+          renderLists();
+          markDirty();
+          toast(`Стрелка снята для ID ${uid}`);
+          return;
+        }
+        const row = e.target.closest("[data-edit-arrow]");
+        if (row) {
+          const uid = Number(row.dataset.editArrow);
+          const item = state.arrows.find((x) => x.owner_id === uid);
+          if (item) {
+            $("userIdInput").value = String(item.owner_id);
+            selectLevel(item.level);
+            $("userTagInput").value = item.tag;
+            $("userLabelInput").value = state.labels[String(item.owner_id)] || "";
+          }
+        }
+      });
+
+      $("saveResBtn").addEventListener("click", () => {
+        const cid = normalizeResourceId($("resIdInput").value);
+        const tag = $("resTagInput").value.trim().slice(0, 24);
+        const label = $("resLabelInput").value.trim().slice(0, 48);
+        if (!cid || !tag) {
+          toast("Укажите корректный ID канала/чата/бота и тег");
+          return;
+        }
+        const idx = state.resources.findIndex((x) => x.chat_id === cid);
+        const entry = { chat_id: cid, tag };
+        if (idx >= 0) state.resources[idx] = entry; else state.resources.push(entry);
+        if (label) state.labels[String(cid)] = label;
+        $("resIdInput").value = String(cid);
+        renderLists();
+        markDirty();
+        toast(`Галочка ресурса (${tag}) добавлена для ID ${cid}`);
+      });
+
+      $("revokeResBtn").addEventListener("click", () => {
+        const cid = normalizeResourceId($("resIdInput").value);
+        if (!cid) {
+          toast("Укажите ID ресурса/бота для снятия галочки");
+          return;
+        }
+        state.resources = state.resources.filter((x) => x.chat_id !== cid);
+        renderLists();
+        markDirty();
+        toast(`Галочка снята для ID ${cid}`);
+      });
+
+      $("resetResFormBtn").addEventListener("click", () => {
+        $("resIdInput").value = "";
+        $("resLabelInput").value = "";
+        $("resTagInput").value = "VELA-CH";
+      });
+
+      $("resourcesList").addEventListener("click", (e) => {
+        const delBtn = e.target.closest("[data-del-res]");
+        if (delBtn) {
+          e.stopPropagation();
+          const cid = Number(delBtn.dataset.delRes);
+          state.resources = state.resources.filter((x) => x.chat_id !== cid);
+          renderLists();
+          markDirty();
+          toast(`Галочка снята для ID ${cid}`);
+          return;
+        }
+        const row = e.target.closest("[data-edit-res]");
+        if (row) {
+          const cid = Number(row.dataset.editRes);
+          const item = state.resources.find((x) => x.chat_id === cid);
+          if (item) {
+            $("resIdInput").value = String(item.chat_id);
+            $("resTagInput").value = item.tag;
+            $("resLabelInput").value = state.labels[String(item.chat_id)] || "";
+          }
+        }
+      });
+
+      $("arrowSearchInput").addEventListener("input", renderLists);
+      $("resSearchInput").addEventListener("input", renderLists);
+      $("loadGistBtn").addEventListener("click", loadFromGist);
+      $("publishGistBtn").addEventListener("click", publishToGist);
+
+      $("toggleTokenBtn").addEventListener("click", () => {
+        const inp = $("tokenInput");
+        inp.type = inp.type === "password" ? "text" : "password";
+      });
+
+      $("clearTokenBtn").addEventListener("click", () => {
+        localStorage.removeItem(STORAGE_TOKEN);
+        $("tokenInput").value = "";
+        toast("Токен удалён из браузера");
+      });
+
+      $("themeBtn").addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme") || "dark";
+        const next = cur === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        localStorage.setItem(STORAGE_THEME, next);
+      });
+
+      $("toggleJsonBtn").addEventListener("click", () => {
+        state.jsonVisible = !state.jsonVisible;
+        $("jsonPreview").style.display = state.jsonVisible ? "block" : "none";
+        $("toggleJsonBtn").textContent = state.jsonVisible ? "Скрыть JSON" : "Показать JSON";
+        renderJsonPreview();
+      });
+
+      $("copyJsonBtn").addEventListener("click", async () => {
+        const txt = JSON.stringify(buildPayloadObject(), null, 2);
+        await navigator.clipboard.writeText(txt);
+        toast("JSON скопирован в буфер обмена");
+      });
+
+      $("downloadJsonBtn").addEventListener("click", () => {
+        const txt = JSON.stringify(buildPayloadObject(), null, 2);
+        const blob = new Blob([txt], { type: "application/json;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = $("gistFileInput").value.trim() || "velagram_channel.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+
+      $("importJsonInput").addEventListener("change", async (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        try {
+          const text = await f.text();
+          applyRemoteJson(JSON.parse(text));
+          markDirty();
+          toast("JSON импортирован — нажмите «Опубликовать в Gist»");
+        } catch (err) {
+          toast("Ошибка импорта: " + err.message);
+        } finally {
+          e.target.value = "";
+        }
+      });
+
+      // Init from localStorage + URL hash prefill (?user=123 or ?resource=456)
+      const savedTheme = localStorage.getItem(STORAGE_THEME);
+      if (savedTheme === "light" || savedTheme === "dark") {
+        document.documentElement.setAttribute("data-theme", savedTheme);
+      }
+      const savedToken = localStorage.getItem(STORAGE_TOKEN);
+      if (savedToken) $("tokenInput").value = savedToken;
+      const savedGist = localStorage.getItem(STORAGE_GIST);
+      if (savedGist) $("gistIdInput").value = savedGist;
+      const savedFile = localStorage.getItem(STORAGE_FILE);
+      if (savedFile) $("gistFileInput").value = savedFile;
+
+      const params = new URLSearchParams(location.search);
+      if (params.get("user")) {
+        $("userIdInput").value = params.get("user");
+      }
+      if (params.get("resource")) {
+        $("resIdInput").value = String(normalizeResourceId(params.get("resource")) || params.get("resource"));
+      }
+
+      updateChannelPreview();
+      renderLists();
+      loadFromGist();
+    })();
+  </script>
+</body>
+</html>
