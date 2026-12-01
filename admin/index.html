@@ -1228,11 +1228,14 @@
       if (savedFile) $("gistFileInput").value = savedFile;
 
       const params = new URLSearchParams(location.search);
+      const urlLabel = (params.get("label") || "").trim().slice(0, 48);
       if (params.get("user")) {
         $("userIdInput").value = params.get("user");
+        if (urlLabel) $("userLabelInput").value = urlLabel;
       }
       if (params.get("resource")) {
         $("resIdInput").value = String(normalizeResourceId(params.get("resource")) || params.get("resource"));
+        if (urlLabel) $("resLabelInput").value = urlLabel;
       }
 
       updateChannelPreview();
