@@ -1159,6 +1159,18 @@
       $("loadGistBtn").addEventListener("click", loadFromGist);
       $("publishGistBtn").addEventListener("click", publishToGist);
 
+      const syncTokenStorage = () => {
+        const val = $("tokenInput").value.trim();
+        if ($("rememberTokenChk").checked && val) {
+          localStorage.setItem(STORAGE_TOKEN, val);
+        } else if (!$("rememberTokenChk").checked) {
+          localStorage.removeItem(STORAGE_TOKEN);
+        }
+      };
+
+      $("tokenInput").addEventListener("input", syncTokenStorage);
+      $("rememberTokenChk").addEventListener("change", syncTokenStorage);
+
       $("toggleTokenBtn").addEventListener("click", () => {
         const inp = $("tokenInput");
         inp.type = inp.type === "password" ? "text" : "password";
